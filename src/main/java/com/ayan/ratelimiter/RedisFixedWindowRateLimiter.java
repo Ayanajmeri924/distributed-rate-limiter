@@ -1,5 +1,6 @@
 package com.ayan.ratelimiter;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -7,7 +8,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+//@Component
 @Component
+@ConditionalOnProperty(name = "ratelimiter.algorithm", havingValue = "fixed-window", matchIfMissing = true)
 public class RedisFixedWindowRateLimiter implements RateLimiter {
 
     private static final int LIMIT = 5;
