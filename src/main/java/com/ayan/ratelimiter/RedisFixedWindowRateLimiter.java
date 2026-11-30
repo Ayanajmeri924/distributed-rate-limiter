@@ -1,5 +1,6 @@
 package com.ayan.ratelimiter;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -8,19 +9,21 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-//@Component
 @Component
 @ConditionalOnProperty(name = "ratelimiter.algorithm", havingValue = "fixed-window", matchIfMissing = true)
 public class RedisFixedWindowRateLimiter implements RateLimiter {
 
-    private static final int LIMIT = 5;
-    private static final long WINDOW_SECONDS = 60;
-
+    private final int limit;
+    private final long windowSeconds;
     private final StringRedisTemplate redis;
     private final DefaultRedisScript<Long> script;
 
-    public RedisFixedWindowRateLimiter(StringRedisTemplate redis) {
+    public RedisFixedWindowRateLimiter(StringRedisTemplate redis,
+                                       @Value("${ratelimiter.limit:5}") int limit,
+                                       @Value("${ratelimiter.window-seconds:60}") long windowSeconds) {
         this.redis = redis;
+        this.limit = limit;
+        this.windowSeconds = windowSeconds;
         this.script = new DefaultRedisScript<>();
         this.script.setLocation(new ClassPathResource("scripts/fixed_window.lua"));
         this.script.setResultType(Long.class);
@@ -30,10 +33,10 @@ public class RedisFixedWindowRateLimiter implements RateLimiter {
     public RateLimitResult tryAcquire(String key) {
         String redisKey = "rate:" + key;
 
-        Long count = redis.execute(script, List.of(redisKey), String.valueOf(WINDOW_SECONDS));
+        Long count = redis.execute(script, List.of(redisKey), String.valueOf(windowSeconds));
 
-        if (count != null && count <= LIMIT) {
-            return new RateLimitResult(true, LIMIT - count);
+        if (count != null && count <= limit) {
+            return new RateLimitResult(true, limit - count);
         }
         return new RateLimitResult(false, 0);
     }
