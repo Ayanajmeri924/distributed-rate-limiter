@@ -16,6 +16,10 @@ services:
     environment:
       SPRING_DATA_REDIS_HOST: redis
       RATELIMITER_ALGORITHM: sliding-window
+#      RATELIMITER_ALGORITHM: fixed-window
+#      RATELIMITER_ALGORITHM: token-bucket
+
+      RATELIMITER_CLIENT_ID_HEADER: X-Client-Id
     depends_on:
       redis:
         condition: service_healthy

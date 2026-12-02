@@ -15,6 +15,10 @@ public class TestController {
     public String hello() {
         return "OK from /hello";
     }
+    @GetMapping("/baseline")
+    public String baseline() {
+        return "OK from /baseline";
+    }
 }
 
 //package com.ayan.ratelimiter;
