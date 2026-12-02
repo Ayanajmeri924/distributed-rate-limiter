@@ -109,10 +109,9 @@ The fixed window resets at the boundary and lets 9 requests through within half 
 
 ## Testing
 
-Tests that use Redis expect it on `localhost:6379`:
+The Redis-backed tests start their own Redis using Testcontainers, so you only need Docker running:
 
 ```bash
-docker compose up -d redis
 ./mvnw test                                   # on Windows: .\mvnw test
 ./mvnw test -Dtest=BoundaryBurstTest          # a single test class
 ```
@@ -161,7 +160,8 @@ At 300 req/s the difference between the two endpoints was within noise. At 1,000
 - Limits are global (one setting for all endpoints). Per-endpoint or per-plan limits are not implemented yet.
 - Redis is a single point of failure for enforcement. The filter fails open, so enforcement stops during an outage, but the API stays available.
 - Each script touches a single key, so the design should shard across Redis Cluster, but this has not been tested.
-- Possible next steps: Testcontainers so `mvnw test` starts its own Redis, packaging the limiter as a reusable Spring Boot starter, and metrics for allowed and blocked requests.
+- Possible next steps: packaging the limiter as a reusable Spring Boot starter, and metrics for allowed and blocked requests.
+
 
 ## Project structure
 
